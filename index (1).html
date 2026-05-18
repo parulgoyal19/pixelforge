@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PixelForge — Image Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-mark">PF</div>
+    <span class="logo-name">Pixel<em>Forge</em></span>
+  </a>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="nav('compress')" data-p="compress">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Compress
+    </button>
+    <button class="nav-btn" onclick="nav('editor')" data-p="editor">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Editor
+    </button>
+    <button class="nav-btn" onclick="nav('about')" data-p="about">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      About
+    </button>
+    <button class="nav-btn" onclick="navPhotos()" data-p="photos" id="nav-photos-btn" style="display:none">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      My Photos
+    </button>
+  </nav>
+
+  <div class="header-right">
+    <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    <button class="btn btn-primary btn-sm" id="login-btn" onclick="openLogin()">🔑 Login</button>
+    <div id="user-chip" style="display:none;align-items:center;gap:8px;padding:5px 14px;border-radius:50px;background:var(--green-bg);border:1px solid var(--green-bd);font-size:13px;font-weight:600;color:var(--green);">
+      <span id="user-name-lbl"></span>
+      <button onclick="logout()" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--txt3);padding:0;line-height:1;" title="Logout">✕</button>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════
+     LOGIN MODAL
+════════════════════════════════════════ -->
+<div id="login-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:var(--bg1);border:1px solid var(--line2);border-radius:20px;padding:40px 36px;width:100%;max-width:400px;box-shadow:var(--shadow);position:relative;animation:pagein .25s ease;">
+    <button onclick="closeLogin()" style="position:absolute;top:16px;right:16px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--txt2);display:flex;align-items:center;justify-content:center;">✕</button>
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="width:52px;height:52px;border-radius:14px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 14px;">🔑</div>
+      <h2 style="font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px;" id="modal-title">Welcome back</h2>
+      <p style="font-size:13px;color:var(--txt2);" id="modal-sub">Sign in to your PixelForge account</p>
+    </div>
+
+    <!-- Login Form -->
+    <div id="form-login">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);display:block;margin-bottom:7px;">Email</label>
+        <input type="email" id="l-email" placeholder="you@example.com" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border .18s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line2)'"/>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);display:block;margin-bottom:7px;">Password</label>
+        <input type="password" id="l-pass" placeholder="••••••••" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border .18s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line2)'"/>
+      </div>
+      <div id="l-err" style="display:none;color:var(--red);font-size:12px;font-weight:600;margin-bottom:12px;padding:9px 12px;background:var(--red-bg);border:1px solid var(--red-bd);border-radius:8px;"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doLogin()">Sign In</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--txt2);">Don't have an account? <span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="switchForm('signup')">Sign up</span></p>
+    </div>
+
+    <!-- Signup Form -->
+    <div id="form-signup" style="display:none;">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);display:block;margin-bottom:7px;">Full Name</label>
+        <input type="text" id="s-name" placeholder="John Doe" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border .18s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line2)'"/>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);display:block;margin-bottom:7px;">Email</label>
+        <input type="email" id="s-email" placeholder="you@example.com" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border .18s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line2)'"/>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);display:block;margin-bottom:7px;">Password</label>
+        <input type="password" id="s-pass" placeholder="Min. 6 characters" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border .18s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line2)'"/>
+      </div>
+      <div id="s-err" style="display:none;color:var(--red);font-size:12px;font-weight:600;margin-bottom:12px;padding:9px 12px;background:var(--red-bg);border:1px solid var(--red-bd);border-radius:8px;"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doSignup()">Create Account</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--txt2);">Already have an account? <span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="switchForm('login')">Sign in</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGES WRAPPER
+════════════════════════════════════════ -->
+<div class="wrap">
+
+<!-- ──────────────────────────────────────
+     COMPRESS PAGE
+────────────────────────────────────── -->
+<section id="page-compress" class="page active">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div>
+      <div class="live-badge"><div class="live-dot"></div> Intelligent Compression Engine</div>
+      <h1>Compress images<br>at <span class="hi">blazing speed.</span></h1>
+      <p class="hero-desc">Reduce file sizes by up to 90% using the browser Canvas API — zero uploads, zero servers, 100% private processing on your device.</p>
+      <div class="stat-strip">
+        <div class="stat-item"><div class="stat-val">90%</div><div class="stat-lbl">Max Reduction</div></div>
+        <div class="stat-item"><div class="stat-val">∞</div><div class="stat-lbl">Batch Files</div></div>
+        <div class="stat-item"><div class="stat-val">3</div><div class="stat-lbl">Formats Out</div></div>
+        <div class="stat-item"><div class="stat-val">0ms</div><div class="stat-lbl">Upload Delay</div></div>
+      </div>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="fi-icon" style="background:var(--accent-bg);border:1px solid var(--accent-bd)">⚡</div>
+        <div class="fi-body"><div class="fi-name">WebP / JPEG / PNG Output</div><div class="fi-desc">Choose your format, control quality &amp; max width</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon" style="background:var(--green-bg);border:1px solid var(--green-bd)">📦</div>
+        <div class="fi-body"><div class="fi-name">Batch + ZIP Download</div><div class="fi-desc">Process unlimited images, download all at once</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon" style="background:rgba(155,114,240,.10);border:1px solid rgba(155,114,240,.22)">🔒</div>
+        <div class="fi-body"><div class="fi-name">100% Private</div><div class="fi-desc">Nothing ever leaves your browser</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon" style="background:rgba(240,160,48,.10);border:1px solid rgba(240,160,48,.22)">🎨</div>
+        <div class="fi-body"><div class="fi-name">Image Editor Built-in</div><div class="fi-desc">Filters, transforms, resize — all in one place</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Zone -->
+  <label class="upload-zone" id="drop-zone">
+    <input type="file" id="file-input" accept="image/*" multiple/>
+    <div class="uz-icon">📂</div>
+    <div class="uz-title">Drop your images here</div>
+    <div class="uz-sub">or <b>click to browse files</b> — multiple images supported</div>
+    <div class="format-row">
+      <span class="fmt-chip">JPG</span><span class="fmt-chip">PNG</span>
+      <span class="fmt-chip">WebP</span><span class="fmt-chip">GIF</span>
+      <span class="fmt-chip">BMP</span><span class="fmt-chip">SVG</span>
+    </div>
+  </label>
+
+  <!-- Settings -->
+  <div class="settings-bar">
+    <div class="sg">
+      <div class="sg-label">Quality <span class="val" id="q-lbl">80%</span></div>
+      <input type="range" id="q-sl" min="1" max="100" value="80" oninput="syncCtrl()"/>
+    </div>
+    <div class="sg">
+      <div class="sg-label">Max Width <span class="val" id="w-lbl">1920px</span></div>
+      <input type="range" id="w-sl" min="100" max="4000" step="50" value="1920" oninput="syncCtrl()"/>
+    </div>
+    <div class="sg">
+      <div class="sg-label">Output Format</div>
+      <select id="fmt-sel">
+        <option value="webp">WebP — Best compression</option>
+        <option value="jpeg">JPEG — Universal</option>
+        <option value="png">PNG — Lossless</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="compress-btn" disabled onclick="runCompress()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Compress All
+    </button>
+    <button class="btn btn-ghost" id="zip-btn" style="display:none" onclick="downloadZip()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      ZIP
+    </button>
+  </div>
+
+  <!-- File Table -->
+  <div id="table-section" style="display:none">
+    <div class="table-header-row">
+      <div>
+        <div class="table-title">Processing Queue</div>
+        <div class="table-sub" id="queue-sub">0 files</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear All</button>
+    </div>
+
+    <div class="file-table">
+      <div class="file-table-head">
+        <span>File</span><span>Original</span><span>Compressed</span><span>Saved</span><span style="text-align:right">Action</span>
+      </div>
+      <div id="file-rows"></div>
+    </div>
+
+    <!-- Summary -->
+    <div id="summary-section" style="display:none">
+      <div class="summary-grid">
+        <div class="sc sc-blue">
+          <div class="sc-label">Files Done</div>
+          <div class="sc-val" id="s-cnt">0</div>
+          <div class="sc-sub">compressed successfully</div>
+        </div>
+        <div class="sc sc-green">
+          <div class="sc-label">Total Saved</div>
+          <div class="sc-val" id="s-saved">0 KB</div>
+          <div class="sc-sub">storage freed</div>
+        </div>
+        <div class="sc sc-orange">
+          <div class="sc-label">Avg Reduction</div>
+          <div class="sc-val" id="s-ratio">0%</div>
+          <div class="sc-sub">smaller file size</div>
+        </div>
+        <div class="sc sc-violet">
+          <div class="sc-label">Format Used</div>
+          <div class="sc-val" id="s-fmt">WEBP</div>
+          <div class="sc-sub">output encoding</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn btn-success" onclick="downloadZip()">↓ Download All as ZIP</button>
+        <button class="btn btn-ghost" onclick="clearAll()">Clear &amp; Start Over</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────────────────────────────
+     EDITOR PAGE
+────────────────────────────────────── -->
+<section id="page-editor" class="page">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 style="font-size:22px;font-weight:800;letter-spacing:-.5px">Image Editor</h2>
+      <p style="font-size:13px;color:var(--txt2);margin-top:3px">Adjust, filter, transform and export — all in your browser</p>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+        <input type="file" accept="image/*" style="display:none" onchange="edLoad(this)"/>
+        📁 Open Image
+      </label>
+      <button class="btn btn-ghost btn-sm" id="ed-reset-btn" disabled onclick="edReset()">↺ Reset</button>
+      <button class="btn btn-primary btn-sm" id="ed-save-btn" disabled onclick="edSave()">↓ Save Image</button>
+    </div>
+  </div>
+
+  <div class="editor-grid">
+    <!-- LEFT PANELS -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+
+      <!-- Adjustments -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-dot" style="background:var(--accent-bg);color:var(--accent)">☀</div>
+          Adjustments
+        </div>
+        <div class="panel-body">
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Brightness</span><span class="sl-cur" id="lv-br">100</span></div>
+            <input type="range" min="0" max="200" value="100" id="sl-br" oninput="edDraw()"/>
+          </div>
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Contrast</span><span class="sl-cur" id="lv-co">100</span></div>
+            <input type="range" min="0" max="200" value="100" id="sl-co" oninput="edDraw()"/>
+          </div>
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Saturation</span><span class="sl-cur" id="lv-sa">100</span></div>
+            <input type="range" min="0" max="300" value="100" id="sl-sa" oninput="edDraw()"/>
+          </div>
+          <div class="sep"></div>
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Hue Rotate</span><span class="sl-cur" id="lv-hu">0°</span></div>
+            <input type="range" min="-180" max="180" value="0" id="sl-hu" oninput="edDraw()"/>
+          </div>
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Blur</span><span class="sl-cur" id="lv-bl">0px</span></div>
+            <input type="range" min="0" max="20" step="0.5" value="0" id="sl-bl" oninput="edDraw()"/>
+          </div>
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Sharpen</span><span class="sl-cur" id="lv-sh">0</span></div>
+            <input type="range" min="0" max="10" step="0.5" value="0" id="sl-sh" oninput="edDraw()"/>
+          </div>
+          <div class="sl-row">
+            <div class="sl-head"><span class="sl-name">Opacity</span><span class="sl-cur" id="lv-op">100%</span></div>
+            <input type="range" min="10" max="100" value="100" id="sl-op" oninput="edDraw()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-dot" style="background:rgba(155,114,240,.12);color:var(--violet)">✦</div>
+          Filter Presets
+        </div>
+        <div class="panel-body" style="padding-top:14px;padding-bottom:14px">
+          <div class="preset-grid">
+            <button class="preset-btn active" onclick="applyPreset('none',this)">Original</button>
+            <button class="preset-btn" onclick="applyPreset('grayscale',this)">Grayscale</button>
+            <button class="preset-btn" onclick="applyPreset('sepia',this)">Sepia</button>
+            <button class="preset-btn" onclick="applyPreset('vivid',this)">Vivid</button>
+            <button class="preset-btn" onclick="applyPreset('cool',this)">Cool</button>
+            <button class="preset-btn" onclick="applyPreset('warm',this)">Warm</button>
+            <button class="preset-btn" onclick="applyPreset('fade',this)">Fade</button>
+            <button class="preset-btn" onclick="applyPreset('dramatic',this)">Dramatic</button>
+            <button class="preset-btn" onclick="applyPreset('noir',this)">Noir</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transform -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-dot" style="background:var(--green-bg);color:var(--green)">↔</div>
+          Transform &amp; Resize
+        </div>
+        <div class="panel-body">
+          <div class="tf-grid">
+            <button class="btn btn-ghost btn-sm" onclick="edRotate(-90)">↺ Rotate L</button>
+            <button class="btn btn-ghost btn-sm" onclick="edRotate(90)">↻ Rotate R</button>
+            <button class="btn btn-ghost btn-sm" onclick="edFlip('h')">⇆ Flip H</button>
+            <button class="btn btn-ghost btn-sm" onclick="edFlip('v')">⇅ Flip V</button>
+          </div>
+          <div class="sep"></div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);margin-bottom:8px">Resize</div>
+          <div class="resize-row">
+            <input type="number" id="rw" placeholder="W" min="1" oninput="syncResize('w')"/>
+            <div class="lock-btn on" id="lock-btn" onclick="toggleLock()" title="Lock aspect ratio">🔗</div>
+            <input type="number" id="rh" placeholder="H" min="1" oninput="syncResize('h')"/>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px" onclick="doResize()">Apply Resize</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="canvas-col">
+      <div class="canvas-toolbar">
+        <button class="btn btn-ghost btn-xs" onclick="zoom(1.25)">＋ In</button>
+        <button class="btn btn-ghost btn-xs" onclick="zoom(0.8)">－ Out</button>
+        <button class="btn btn-ghost btn-xs" onclick="zoom('fit')">⊡ Fit</button>
+        <div class="tv"></div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--txt3)" id="zoom-lbl">100%</span>
+        <div style="flex:1"></div>
+        <label class="btn btn-ghost btn-xs" style="cursor:pointer">
+          <input type="file" accept="image/*" style="display:none" onchange="edLoad(this)"/>
+          Open…
+        </label>
+        <button class="btn btn-primary btn-xs" onclick="edSave()" id="ed-save-btn2" disabled>↓ Save</button>
+      </div>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <div class="canvas-empty" id="canvas-empty">
+          <div class="ce-icon">🖼</div>
+          <div class="ce-title">No image loaded</div>
+          <div class="ce-sub">Open an image to start editing</div>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin-top:4px">
+            <input type="file" accept="image/*" style="display:none" onchange="edLoad(this)"/>
+            📁 Browse Image
+          </label>
+        </div>
+        <canvas id="editor-canvas"></canvas>
+      </div>
+
+      <div class="canvas-footer" id="canvas-footer" style="display:none">
+        <div class="cf-item">W: <b id="ci-w">—</b></div>
+        <div class="cf-item">H: <b id="ci-h">—</b></div>
+        <div class="cf-item">Format: <b id="ci-fmt">—</b></div>
+        <div class="cf-item">Size: <b id="ci-sz">—</b></div>
+        <div style="flex:1"></div>
+        <button class="btn btn-primary btn-sm" onclick="edSave()">↓ Save Image</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────────────────────────────
+     ABOUT PAGE
+────────────────────────────────────── -->
+<section id="page-about" class="page">
+  <div class="about-hero">
+    <h2>About <em>PixelForge</em></h2>
+    <p>A browser-based image compression and editing studio built with HTML5, CSS3, and vanilla JavaScript. Every operation runs locally on your device — zero servers, zero uploads, complete privacy guaranteed.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-icon" style="background:var(--accent-bg);border:1px solid var(--accent-bd)">⚡</div>
+      <h3>Smart Compression</h3>
+      <p>Uses HTML5 Canvas <code>toBlob()</code> with adjustable quality, max-width downscaling, and format conversion to WebP, JPEG, or PNG.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon" style="background:rgba(155,114,240,.10);border:1px solid rgba(155,114,240,.22)">✦</div>
+      <h3>Canvas Editor</h3>
+      <p>Non-destructive editing: brightness, contrast, saturation, hue, blur, sharpen, opacity — rendered live via CSS filter API on canvas.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon" style="background:var(--green-bg);border:1px solid var(--green-bd)">🔒</div>
+      <h3>100% Private</h3>
+      <p>All processing happens in your browser. Your images never leave your device — no backend, no cloud storage, no tracking.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon" style="background:rgba(240,160,48,.10);border:1px solid rgba(240,160,48,.22)">📦</div>
+      <h3>Batch Processing</h3>
+      <p>Compress unlimited images simultaneously with per-file stats. Download everything at once as a ZIP archive with one click.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon" style="background:var(--red-bg);border:1px solid var(--red-bd)">🎨</div>
+      <h3>Filter Presets</h3>
+      <p>9 one-click artistic presets — Grayscale, Sepia, Vivid, Cool, Warm, Fade, Dramatic, Noir — applied live using CSS compositing.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon" style="background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.20)">🌓</div>
+      <h3>Light &amp; Dark Mode</h3>
+      <p>Full theme switching between a clean light mode and deep dark mode — persisted across sessions via localStorage.</p>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>Built With</h3>
+    <div class="tech-grid">
+      <div class="tech-c"><div class="tech-em">🌐</div><div class="tech-n">HTML5</div><div class="tech-d">Canvas &amp; File API</div></div>
+      <div class="tech-c"><div class="tech-em">🎨</div><div class="tech-n">CSS3</div><div class="tech-d">Custom props &amp; animations</div></div>
+      <div class="tech-c"><div class="tech-em">⚙️</div><div class="tech-n">Vanilla JS</div><div class="tech-d">Zero frameworks</div></div>
+      <div class="tech-c"><div class="tech-em">📦</div><div class="tech-n">JSZip</div><div class="tech-d">Client-side ZIP</div></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ──────────────────────────────────────
+     MY PHOTOS PAGE
+────────────────────────────────────── -->
+<section id="page-photos" class="page">
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 style="font-size:22px;font-weight:800;letter-spacing:-.5px">My Photos</h2>
+      <p style="font-size:13px;color:var(--txt2);margin-top:3px" id="photos-sub">Your saved images &amp; upload history</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="clearAllPhotos()" id="clear-photos-btn" style="display:none">🗑 Clear Saved</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearUploadHistory()" id="clear-history-btn" style="display:none">🗑 Clear History</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display:flex;gap:0;background:var(--bg2);border:1px solid var(--line2);border-radius:50px;padding:4px;width:fit-content;margin-bottom:24px;">
+    <button id="tab-saved" onclick="switchTab('saved')" style="font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:600;padding:7px 22px;border-radius:50px;border:none;cursor:pointer;background:var(--accent);color:#fff;transition:all .18s;">🖼 Saved Photos</button>
+    <button id="tab-history" onclick="switchTab('history')" style="font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:600;padding:7px 22px;border-radius:50px;border:none;cursor:pointer;background:transparent;color:var(--txt2);transition:all .18s;">📋 Upload History</button>
+  </div>
+
+  <!-- Saved Photos Panel -->
+  <div id="panel-saved">
+    <div id="photos-empty" style="text-align:center;padding:72px 24px;background:var(--bg1);border:1px solid var(--line);border-radius:16px;">
+      <div style="font-size:48px;margin-bottom:16px">🖼</div>
+      <div style="font-size:17px;font-weight:700;color:var(--txt2);margin-bottom:8px">No photos saved yet</div>
+      <div style="font-size:13px;color:var(--txt3)">Compress or edit images — they'll be saved here automatically</div>
+    </div>
+    <div id="photos-grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;"></div>
+  </div>
+
+  <!-- Upload History Panel -->
+  <div id="panel-history" style="display:none;">
+    <div id="history-empty" style="text-align:center;padding:72px 24px;background:var(--bg1);border:1px solid var(--line);border-radius:16px;">
+      <div style="font-size:48px;margin-bottom:16px">📋</div>
+      <div style="font-size:17px;font-weight:700;color:var(--txt2);margin-bottom:8px">No upload history yet</div>
+      <div style="font-size:13px;color:var(--txt3)">Every image you upload will be logged here with full details</div>
+    </div>
+    <div id="history-table" style="display:none;background:var(--bg1);border:1px solid var(--line);border-radius:14px;overflow:hidden;">
+      <div style="display:grid;grid-template-columns:minmax(0,2fr) 90px 100px 110px 120px;gap:8px;padding:11px 22px;border-bottom:1px solid var(--line);background:var(--bg2);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--txt3);">
+        <span>File</span><span style="text-align:right">Size</span><span style="text-align:right">Dimensions</span><span style="text-align:right">Type</span><span style="text-align:right">Date &amp; Time</span>
+      </div>
+      <div id="history-rows"></div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+
+<!-- Toast -->
+<div id="toast"><span id="t-icon">✓</span><span id="t-msg"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
